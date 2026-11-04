@@ -15,8 +15,16 @@
     "developer-tools",
     "automation"
   ],
-  "author": "Harold Villegas (hvilleg-dev)",
+  "author": "Harold Villegas (hvilleg-dev) <hvilleg@gmail.com>",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hvilleg-dev/ai-commit-craft.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hvilleg-dev/ai-commit-craft/issues",
+    "email": "hvilleg@gmail.com"
+  },
   "scripts": {
     "test": "node tests/index.test.js",
     "start": "node bin/ai-commit-craft.js"
