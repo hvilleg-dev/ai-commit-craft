@@ -1,0 +1,27 @@
+{
+  "name": "ai-commit-craft",
+  "version": "1.0.0",
+  "description": "Intelligent CLI tool that analyzes git diffs and generates semantic conventional commits with AI or smart heuristics.",
+  "main": "src/index.js",
+  "bin": {
+    "ai-commit-craft": "bin/ai-commit-craft.js"
+  },
+  "keywords": [
+    "git",
+    "commit",
+    "cli",
+    "ai",
+    "conventional-commits",
+    "developer-tools",
+    "automation"
+  ],
+  "author": "Harold Villegas (hvilleg-dev)",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/index.test.js",
+    "start": "node bin/ai-commit-craft.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
