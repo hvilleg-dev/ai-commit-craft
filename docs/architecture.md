@@ -1,92 +1,22 @@
-# 🏗️ Architecture — ai-commit-craft
+# Architecture
 
-## Conventional Commit Generation Pipeline
+[README](../README.md)
 
 ```mermaid
 graph LR
-    A["Git Repository"] -->|git diff| B["Diff Parser"]
-    B -->|analyze| C["Scope Detector"]
-    C -->|classify| D["Type Classifier"]
-    D -->|synthesize| E["Commit Message Generator"]
-    E -->|output| F["CLI Output"]
-    
-    style A fill:#FF6B6B,color:#fff
-    style B fill:#4ECDC4,color:#fff
-    style E fill:#45B7D1,color:#fff
-    style F fill:#96CEB4,color:#fff
+    A["git status --porcelain -z"] --> B["Changes: staged first, else all"]
+    B --> C["Classify each file"]
+    C --> D["Pick type"]
+    C --> E["Pick scope"]
+    B --> F["Write subject"]
+    D & E & F --> G["3 suggestions"]
 ```
 
-## Component Breakdown
+1. **Changes** (`getChanges`): runs `git status --porcelain=v1 -z` with `execFileSync` (no shell) and keeps the staged files. If nothing is staged, it keeps every change, untracked files included. Renames keep their old name.
+2. **Classify** (`classify`): each path becomes `docs`, `test`, `ci`, `deps`, `config` or `src`, from its folder, extension and file name.
+3. **Type:** if every file has the same kind, that kind decides (`docs`, `test`, `ci`, `build` for deps, `chore` for config). Otherwise only source files count. All renamed or deleted → `refactor`. At least half new → `feat`. Else `fix`.
+4. **Scope** (`scopeOf`): the first folder the files share, skipping generic ones (`src`, `lib`, `app`, `packages`…). With one file and no folder, the file name. Mixed folders → no scope.
+5. **Subject:** `add`, `remove`, `rename … to …` or `update`, followed by up to two file names, or a count when that would be too long. The full message stays under 72 characters.
+6. **Alternatives:** the same subject with the next most likely types, so you can pick.
 
-### 1. **Diff Parser**
-- Reads `git diff` output
-- Identifies changed/modified files
-- Extracts file extensions for type classification
-
-### 2. **Scope Detector**
-- Analyzes file paths
-- Determines semantic scope (e.g., `core`, `utils`, `api`)
-- Prioritizes scopes by change volume
-
-### 3. **Type Classifier**
-- Maps file changes to commit types:
-  - `feat:` → New features
-  - `fix:` → Bug fixes
-  - `docs:` → Documentation
-  - `test:` → Test files
-  - `refactor:` → Code reorganization
-  - `ci:` → CI/CD config
-
-### 4. **Commit Message Generator**
-- Produces Conventional Commit format
-- Synthesizes from detected scope + type
-- Optional LLM reasoning for semantic descriptions
-
-## Data Flow
-
-```mermaid
-sequenceDiagram
-    actor Dev
-    participant CLI
-    participant Parser
-    participant Classifier
-    participant Generator
-
-    Dev->>CLI: npx ai-commit-craft
-    CLI->>Parser: parseGitDiff()
-    Parser-->>CLI: ParsedDiff[]
-    CLI->>Classifier: classifyChanges(diffs)
-    Classifier-->>CLI: ClassifiedChange[]
-    CLI->>Generator: synthesizeCommits(classified)
-    Generator-->>CLI: CommitSuggestion[]
-    CLI-->>Dev: Display suggestions
-```
-
-## Supported Conventions
-
-Adheres to **[Conventional Commits 1.0.0](https://www.conventionalcommits.org/)**:
-
-```
-<type>[optional scope]: <description>
-
-[optional body]
-
-[optional footer(s)]
-```
-
-Examples:
-- `feat(auth): add OAuth2 token refresh`
-- `fix: resolve memory leak in parser`
-- `docs(api): update endpoint documentation`
-
-## Testing Strategy
-
-- **Unit Tests:** Parsers, classifiers, generators
-- **Integration Tests:** End-to-end CLI workflows
-- **Coverage:** 80%+
-
-## Performance
-
-- **Zero external dependencies** for core logic
-- Typical execution: <100ms for average repository
-- Scales linearly with diff size
+The rules only use file names and statuses. They never read file contents, so nothing about your code leaves the process.
