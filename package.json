@@ -1,7 +1,7 @@
 {
   "name": "ai-commit-craft",
-  "version": "1.0.1",
-  "description": "Intelligent CLI tool that analyzes git diffs and generates semantic conventional commits with AI or smart heuristics.",
+  "version": "1.1.0",
+  "description": "Suggests Conventional Commit messages (type, scope and subject) from the files you changed in git. Runs locally, no dependencies.",
   "main": "src/index.js",
   "bin": {
     "ai-commit-craft": "bin/ai-commit-craft.js"
@@ -10,8 +10,8 @@
     "git",
     "commit",
     "cli",
-    "ai",
     "conventional-commits",
+    "commit-message",
     "developer-tools",
     "automation"
   ],
@@ -26,16 +26,17 @@
     "email": "hvilleg@gmail.com"
   },
   "scripts": {
-    "test": "node tests/index.test.js",
+    "test": "node --test",
     "start": "node bin/ai-commit-craft.js"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20"
   },
   "files": [
     "bin",
     "src",
     "README.md",
+    "README.es.md",
     "LICENSE",
     "CHANGELOG.md"
   ],
