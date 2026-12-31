@@ -5,15 +5,16 @@ const path = require('node:path');
 
 const MAX_SUBJECT = 72;
 
-/** Run git and return stdout. Throws a clear error outside a repository. */
-function git(args, cwd) {
+/** Run `git status` and return stdout. Throws a clear error outside a repository. */
+function gitStatus(cwd) {
+  const args = ['status', '--porcelain=v1', '-z'];
   try {
     return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   } catch (err) {
     const stderr = String(err.stderr || '');
     if (/not a git repository/i.test(stderr)) throw new Error('This folder is not a git repository.');
     if (err.code === 'ENOENT') throw new Error('git is not installed or not on PATH.');
-    throw new Error(`git ${args[0]} failed: ${stderr.trim() || err.message}`);
+    throw new Error(`git status failed: ${stderr.trim() || err.message}`);
   }
 }
 
@@ -54,7 +55,7 @@ function parsePorcelain(output) {
  * otherwise every change in the working tree (including new files).
  */
 function getChanges(cwd = process.cwd()) {
-  const { staged, unstaged } = parsePorcelain(git(['status', '--porcelain=v1', '-z'], cwd));
+  const { staged, unstaged } = parsePorcelain(gitStatus(cwd));
   if (staged.length > 0) return { files: staged, staged: true };
   return { files: unstaged, staged: false };
 }
@@ -92,6 +93,14 @@ function stem(file) {
   return ext && base !== ext ? base.slice(0, -ext.length) : base;
 }
 
+function trimDashes(text) {
+  let start = 0;
+  let end = text.length;
+  while (start < end && text[start] === '-') start += 1;
+  while (end > start && text[end - 1] === '-') end -= 1;
+  return text.slice(start, end);
+}
+
 /** A short scope for a set of files, or '' when they don't share one. */
 function scopeOf(files) {
   if (files.length === 0) return '';
@@ -102,7 +111,7 @@ function scopeOf(files) {
   });
   const first = candidates[0];
   if (!first || !candidates.every((c) => c === first)) return '';
-  return first.replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').slice(0, 20);
+  return trimDashes(first.replace(/[^a-z0-9-]/g, '')).slice(0, 20);
 }
 
 function listNames(files, max = 2) {
@@ -190,4 +199,4 @@ function analyzeChangesHeuristic(files) {
   return suggestCommits((files || []).map((f) => ({ status: f.mode === '??' ? 'A' : (f.mode || 'M')[0], file: f.file })));
 }
 
-module.exports = { getChanges, parsePorcelain, classify, scopeOf, suggestCommits, analyzeChangesHeuristic, git };
+module.exports = { getChanges, parsePorcelain, classify, scopeOf, suggestCommits, analyzeChangesHeuristic };

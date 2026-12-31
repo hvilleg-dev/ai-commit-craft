@@ -77,7 +77,7 @@ function main(argv, io = {}) {
   out.write(`\n${c.bold('Suggested commit messages:')}\n`);
   suggestions.forEach((msg, i) => out.write(`  ${c.green(`${i + 1}.`)} ${c.bold(msg)}\n`));
 
-  const quoted = suggestions[0].replace(/"/g, '\\"');
+  const quoted = suggestions[0].replace(/[\\"$`]/g, '\\$&');
   out.write(`\n${c.dim('To use the first one:')}\n`);
   if (!changes.staged) out.write(`  ${c.cyan('git add -A')}\n`);
   out.write(`  ${c.cyan(`git commit -m "${quoted}"`)}\n`);
