@@ -1,6 +1,6 @@
 {
   "name": "ai-commit-craft",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Intelligent CLI tool that analyzes git diffs and generates semantic conventional commits with AI or smart heuristics.",
   "main": "src/index.js",
   "bin": {
@@ -31,5 +31,13 @@
   },
   "engines": {
     "node": ">=18.0.0"
-  }
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "homepage": "https://github.com/hvilleg-dev/ai-commit-craft#readme"
 }
